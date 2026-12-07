@@ -6,11 +6,19 @@ const locations = {
     },
     {
       id: 2,
-      name: "Hirvensalmi",
+      name: "Hirvensalmen rantatori",
     },
     {
       id: 3,
-      name: "Anttola",
+      name: "Anttolan rantatori",
+    },
+    {
+      id: 4,
+      name: "Mäntyharjun markkinat",
+    },
+    {
+      id: 5,
+      name: "Mikkelin markkinat",
     },
   ],
 };
