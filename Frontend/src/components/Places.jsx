@@ -12,7 +12,7 @@ function Places() {
   });
 
   useEffect(() => {
-    fetch("http://localhost:3001/api/locations")
+    fetch("https://nayttotyo-kevatkaaryle-backend.onrender.com/api/locations")
       .then((response) => {
         if (!response.ok) {
           throw new Error("Backend-virhe");
@@ -30,7 +30,7 @@ function Places() {
   }, []);
 
   useEffect(() => {
-    fetch("http://localhost:3001/api/sales/next")
+    fetch("https://nayttotyo-kevatkaaryle-backend.onrender.com/api/sales/next")
       .then((response) => {
         if (!response.ok) {
           throw new Error("Backend-virhe");
