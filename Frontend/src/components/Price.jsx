@@ -5,7 +5,7 @@ function Price() {
   const [error, setError] = useState(false);
 
   useEffect(() => {
-    fetch("http://localhost:3001/api/prices")
+    fetch("https://nayttotyo-kevatkaaryle-backend.onrender.com/api/prices")
       .then((response) => {
         if (!response.ok) {
           throw new Error("Backend-virhe");
