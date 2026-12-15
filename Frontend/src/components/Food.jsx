@@ -2,13 +2,26 @@ import React, { useState, useEffect } from "react";
 
 function Food() {
   const [food, setFood] = useState(null);
+  const [error, setError] = useState(false);
 
   useEffect(() => {
     fetch("http://localhost:3001/api/food")
-      .then((response) => response.json())
+      .then((response) => {
+        if (!response.ok) {
+          throw new Error("Backend-virhe");
+        }
+        return response.json();
+      })
       .then((data) => setFood(data))
-      .catch((error) => console.error("Virhe reseptin haussa", error));
+      .catch((error) => {
+        console.error("Virhe reseptin haussa", error);
+        setError(true);
+      });
   }, []);
+
+  if (error) {
+    return <p>Reseptin lataaminen epäonnistui. Yritä myöhemmin uudelleen.</p>;
+  }
 
   if (!food) {
     return <p>Ladataan reseptiä...</p>;
@@ -36,7 +49,6 @@ function Food() {
 
         <div className="food-card">
           <h2>Valmistus/muuta tietoa</h2>
-
           <ol className="preparation-list">
             {food.preparation.map((step, index) => (
               <li key={index}>
@@ -45,6 +57,7 @@ function Food() {
             ))}
           </ol>
         </div>
+
         <div className="food-tip">
           <h3>Pieni vinkki asiakkaalle</h3>
           <p>{food.tip}</p>

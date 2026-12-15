@@ -2,13 +2,28 @@ import React, { useState, useEffect } from "react";
 
 function Price() {
   const [prices, setPrices] = useState(null);
+  const [error, setError] = useState(false);
 
   useEffect(() => {
     fetch("http://localhost:3001/api/prices")
-      .then((response) => response.json())
+      .then((response) => {
+        if (!response.ok) {
+          throw new Error("Backend-virhe");
+        }
+        return response.json();
+      })
       .then((data) => setPrices(data))
-      .catch((error) => console.error("virhe hinnastojen hakemisessa", error));
+      .catch((error) => {
+        console.error("Virhe hinnastojen hakemisessa:", error);
+        setError(true);
+      });
   }, []);
+
+  if (error) {
+    return (
+      <p>Hinnaston lataaminen epäonnistui. Yritä myöhemmin uudelleen.</p>
+    );
+  }
 
   if (!prices) {
     return <p>Ladataan hinnastoa...</p>;
@@ -19,7 +34,6 @@ function Price() {
       <h1 className="price-title">Hinnasto</h1>
 
       <div className="price-container">
-        {/* Vasen hinnasto */}
         <div className="price-box">
           <ul>
             {prices.offers.map((offer) => (
@@ -32,9 +46,10 @@ function Price() {
           </ul>
         </div>
 
-        {/* Oikean puolen hinnasto */}
         <div className="price-box">
-          <p className="price-description">Ilman kolmen kappaleen tarjousta</p>
+          <p className="price-description">
+            Ilman kolmen kappaleen tarjousta
+          </p>
           <ul>
             {prices.singleItems.map((item) => (
               <li key={item.quantity}>

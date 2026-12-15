@@ -3,6 +3,8 @@ import React, { useState, useEffect } from "react";
 function Places() {
   const [locations, setLocations] = useState([]);
   const [nextSale, setNextSale] = useState(null);
+  const [locationsError, setLocationsError] = useState(false);
+  const [salesError, setSalesError] = useState(false);
 
   const [markerPosition, setMarkerPosition] = useState({
     x: 55,
@@ -11,19 +13,35 @@ function Places() {
 
   useEffect(() => {
     fetch("http://localhost:3001/api/locations")
-      .then((response) => response.json())
+      .then((response) => {
+        if (!response.ok) {
+          throw new Error("Backend-virhe");
+        }
+        return response.json();
+      })
       .then((data) => {
         console.log("Backendilta saadut paikat", data);
         setLocations(data.locations);
       })
-      .catch((error) => console.error("virhe paikan hakemisessa", error));
+      .catch((error) => {
+        console.error("Virhe paikkojen haussa:", error);
+        setLocationsError(true);
+      });
   }, []);
 
   useEffect(() => {
     fetch("http://localhost:3001/api/sales/next")
-      .then((response) => response.json())
+      .then((response) => {
+        if (!response.ok) {
+          throw new Error("Backend-virhe");
+        }
+        return response.json();
+      })
       .then((data) => setNextSale(data))
-      .catch((error) => console.error("virhe myyntitietojen haussa:", error));
+      .catch((error) => {
+        console.error("Virhe myyntitietojen haussa:", error);
+        setSalesError(true);
+      });
   }, []);
 
   return (
@@ -32,12 +50,17 @@ function Places() {
       <div className="place-location">
         Tässä näytämme paikat missä myydään ja milloin
       </div>
+
       <div className="place-list">
-        {locations.map((location) => (
-          <div className="place-item" key={location.id}>
-            {location.name}
-          </div>
-        ))}
+        {locationsError ? (
+          <p>Myyntipaikkojen lataaminen epäonnistui. Yritä myöhemmin uudelleen.</p>
+        ) : (
+          locations.map((location) => (
+            <div className="place-item" key={location.id}>
+              {location.name}
+            </div>
+          ))
+        )}
       </div>
 
       <div className="place-map">
@@ -72,7 +95,9 @@ function Places() {
         <h2>Merkintä seuraavasta myyntipäivästä</h2>
 
         <div className="next-info">
-          {nextSale ? (
+          {salesError ? (
+            <p>Myyntitietojen lataaminen epäonnistui. Yritä myöhemmin uudelleen.</p>
+          ) : nextSale ? (
             <>
               <p>
                 <strong>Päivämäärä:</strong> {nextSale.date || "Ei ilmoitettu"}
