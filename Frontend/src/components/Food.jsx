@@ -5,7 +5,7 @@ function Food() {
   const [error, setError] = useState(false);
 
   useEffect(() => {
-    fetch("http://localhost:3001/api/food")
+    fetch("https://nayttotyo-kevatkaaryle-backend.onrender.com/api/food")
       .then((response) => {
         if (!response.ok) {
           throw new Error("Backend-virhe");
